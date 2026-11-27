@@ -1,112 +1,84 @@
 # insta_color_picker
-A Flutter package that offers an Instagram-inspired color picker for elegant color selection.
+
+An Instagram-inspired Flutter color picker with paged palettes, animated color
+buttons, and a selected-color preview.
 
 ## Installation
 
-To use the Insta Color Picker package, add it to your `pubspec.yaml` file:
-
-<img src="https://drive.google.com/uc?export=view&id=19fVa2lyiTfdVjfxQEGo53dbN8Ho0RSNj">
-
-``` yaml
+```yaml
 dependencies:
-  insta_color_picker: ^1.0.0
+  insta_color_picker: ^0.0.5
 ```
-## Basic Usage
 
+## Usage
 
-``` Dart
+Keep the page controller in your widget's state and dispose it when finished.
+Update `selectedColor` in response to `onColorSelected`.
+
+```dart
+import 'package:flutter/widgets.dart';
 import 'package:insta_color_picker/insta_color_picker.dart';
 
+class ColorPickerExample extends StatefulWidget {
+  const ColorPickerExample({super.key});
 
-Color _color;
+  @override
+  State<ColorPickerExample> createState() => _ColorPickerExampleState();
+}
 
-InstaColorPicker(
-    selectedColor: _color,
-    pageController: PageController()
-    onColorSelected: (color) {
-        setState(() {
-            _color = color;
-        });
-    },
-),
+class _ColorPickerExampleState extends State<ColorPickerExample> {
+  final _pageController = PageController();
+  Color _color = const Color(0xFFFFFFFF);
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InstaColorPicker(
+      pageController: _pageController,
+      selectedColor: _color,
+      onColorSelected: (color) => setState(() => _color = color),
+    );
+  }
+}
 ```
 
-## Advanced Usage
+## Color palettes
 
-``` Dart
-import 'package:insta_color_picker/insta_color_picker.dart';
+`colorsList` takes a list of palettes, with each palette displayed on one page:
 
-
-
-Color _color;
-
-InstaColorPicker(
-  activeDotColor: Colors.red,
-  colorButtonSize: 60,
-  colorsList: myColorPalettes,
-  onColorSelected: (color) {
-    // Handle the selected color
-    print('Selected color: $color');
-  },
-  pageController: PageController(),
-  // ... other parameters
-)
-```
-## Customisation
-The InstaColorPicker class provides the following parameters for customization:
-
-*`activeDotColor`\
-*`activeDotScale`\
-*`colorButtonSize`\
-*`colorButtonBorderColor`\
-*`colorsList`\
-*`colorPaletteHeight`\
-*`dotColor`\
-*`dotHeight`\
-*`dotWidth`\
-*`height`\
-*`icon`\
-*`iconPadding`\
-*`iconSize`\
-*`onColorSelected`\
-*`pageController`\
-*`pageIndicatorSpacing`\
-*`selectedColorSize`\
-*`selectedColor`
-
-Refer to the class documentation for detailed information about each parameter.
-
-## Examples
-
-For more detailed usage examples, please refer to the example directory in this repository.
-
-## Color Palettes
-
-You can use the predefined color palettes provided by the insta_color_picker package. Here is the example for usage:
-
-Use your colors:
-```
-List<Color> myCustomPalette = [
-    PaletteColors.magenta,
-    PaletteColors.palePeach,
-    PaletteColors.indigo,
-    // Add your custom colors here
-  ];
-
-  // Use the color palette in your InstaColorPicker instance
-  InstaColorPicker(
-    colorsList: myCustomPalette,
-    // Other parameters
-  );
+```dart
+const customPalettes = [
+  [PaletteColors.magenta, PaletteColors.palePeach, PaletteColors.indigo],
+  ColorPalettes.oceanBreeze,
+  ColorPalettes.autumnVibes,
+  ColorPalettes.pastelDream,
+];
 ```
 
-Use our color palettes:
-```
+Pass `colorsList: customPalettes` to the picker. An empty list displays only the
+selected-color preview; an empty palette displays a blank page.
 
-  // Use the color palette in your InstaColorPicker instance
-  InstaColorPicker(
-    colorsList: [PaletteColors.oceanBreeze, PaletteColors.autumnVibes, PaletteColors.pastelDream],
-    // Other parameters
-  );
+## Customization
+
+- Buttons: `colorButtonSize`, `colorButtonBorderColor`.
+- Preview: `selectedColor`, `selectedColorSize`, `icon`, `iconSize`, `iconPadding`.
+- Layout: `height`, `colorPaletteHeight`.
+- Page indicators: `activeDotColor`, `activeDotScale`, `dotColor`, `dotHeight`,
+  `dotWidth`, `pageIndicatorSpacing`.
+
+Buttons shrink to fit the available palette space and never grow beyond
+`colorButtonSize`. Allow enough `height` for the palette and page indicators
+when customizing their sizes. Null `iconPadding` uses the default padding.
+
+See the [example application](example/lib/main.dart). Run it with:
+
+```sh
+cd example
+flutter pub get
+flutter run
 ```
-<img src="https://drive.google.com/uc?export=view&id=17W1-C1UnNZHrMmx_r3SQa_27onTOkqTn">

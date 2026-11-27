@@ -30,6 +30,16 @@ class Home extends StatefulWidget {
 }
 
 class HomeState extends State<Home> {
+  final _pageController = PageController();
+  final _secondPageController = PageController();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _secondPageController.dispose();
+    super.dispose();
+  }
+
   Color _color = Colors.white;
   Color _color2 = Colors.white;
 
@@ -42,14 +52,14 @@ class HomeState extends State<Home> {
           height: 20,
         ),
         Padding(
-          padding: EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           child: Text(
             'Initial Instagram colors',
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
         InstaColorPicker(
-          pageController: PageController(keepPage: true),
+          pageController: _pageController,
           selectedColor: _color,
           onColorSelected: (color) {
             setState(() {
@@ -62,14 +72,14 @@ class HomeState extends State<Home> {
           height: 20,
         ),
         Padding(
-          padding: EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           child: Text(
             'Our color palettes',
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
         InstaColorPicker(
-          pageController: PageController(keepPage: true),
+          pageController: _secondPageController,
           icon: Icons.colorize,
           selectedColor: _color2,
           colorsList: const [

@@ -1,6 +1,6 @@
 name: insta_color_picker
 description: A Flutter package that offers an Instagram-inspired color picker for elegant color selection.
-version: 0.0.4
+version: 0.0.5
 homepage: https://github.com/sadreactonly/insta_color_picker
 repository: https://github.com/sadreactonly/insta_color_picker
 issue_tracker: https://github.com/sadreactonly/insta_color_picker/issues
@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   spring_button: ^2.0.0
-  smooth_page_indicator: ^1.1.0
+  smooth_page_indicator: ^3.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

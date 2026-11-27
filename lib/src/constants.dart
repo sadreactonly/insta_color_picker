@@ -1,7 +1,5 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
-
 /// A collection of predefined color palettes for various visual themes.
 ///
 /// The [ColorPalettes] abstract class contains static constants representing

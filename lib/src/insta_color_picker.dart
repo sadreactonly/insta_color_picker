@@ -1,17 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:insta_color_picker/src/selected_color.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:spring_button/spring_button.dart';
 
 import 'constants.dart';
 
+/// The default Instagram-inspired color palettes.
 const List<List<Color>> initialColors = [
   ColorPalettes.insta1,
   ColorPalettes.insta2,
   ColorPalettes.insta3
 ];
-
-final Map<int, double> _colorButtonSizes = {};
 
 /// A customizable color picker widget inspired by Instagram's color picker UI.
 ///
@@ -20,6 +19,7 @@ final Map<int, double> _colorButtonSizes = {};
 /// and behavior of the color picker.
 ///
 class InstaColorPicker extends StatelessWidget {
+  /// Default padding around the selected color indicator.
   static const EdgeInsets defaultIconPadding = EdgeInsets.symmetric(
     horizontal: 8,
   );
@@ -66,7 +66,7 @@ class InstaColorPicker extends StatelessWidget {
   /// A callback function that is triggered when a color is selected.
   final Function(Color) onColorSelected;
 
-  /// Page controller.
+  /// Page controller owned and disposed by the caller.
   final PageController pageController;
 
   /// The spacing between page indicators in the color picker.
@@ -75,7 +75,7 @@ class InstaColorPicker extends StatelessWidget {
   /// The size of the selected color indicator.
   final double selectedColorSize;
 
-  /// The initially selected color.
+  /// The currently selected color. Update this when [onColorSelected] fires.
   final Color selectedColor;
 
   /// Creates an instance of [InstaColorPicker].
@@ -89,13 +89,13 @@ class InstaColorPicker extends StatelessWidget {
   ///
   const InstaColorPicker({
     super.key,
-    this.activeDotColor = Colors.white,
+    this.activeDotColor = const Color(0xFFFFFFFF),
     this.activeDotScale = 1,
     this.colorButtonSize = 52,
-    this.colorButtonBorderColor = Colors.white,
+    this.colorButtonBorderColor = const Color(0xFFFFFFFF),
     this.colorsList = initialColors,
     this.colorPaletteHeight = 58,
-    this.dotColor = Colors.white24,
+    this.dotColor = const Color(0x3DFFFFFF),
     this.dotHeight = 8,
     this.dotWidth = 8,
     this.height = 66,
@@ -105,7 +105,7 @@ class InstaColorPicker extends StatelessWidget {
     required this.onColorSelected,
     required this.pageController,
     this.pageIndicatorSpacing = 8,
-    this.selectedColor = Colors.white,
+    this.selectedColor = const Color(0xFFFFFFFF),
     this.selectedColorSize = 36,
   });
 
@@ -123,7 +123,7 @@ class InstaColorPicker extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Padding(
-                padding: defaultIconPadding,
+                padding: iconPadding ?? defaultIconPadding,
                 child: SelectedColor(
                   icon: icon,
                   selectedColorSize: selectedColorSize,
@@ -140,47 +140,48 @@ class InstaColorPicker extends StatelessWidget {
                       physics: const BouncingScrollPhysics(),
                       children: colorsList
                           .map(
-                            (colorList) => FittedBox(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children:
-                                    _createColorPalette(context, colorList),
-                              ),
-                            ),
+                            (colorList) => colorList.isEmpty
+                                ? const SizedBox.shrink()
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: _createColorPalette(
+                                          context, colorList),
+                                    ),
+                                  ),
                           )
                           .toList()),
                 ),
               )
             ],
           ),
-          SmoothPageIndicator(
-            onDotClicked: (pageNumber) => pageController.animateToPage(
-                pageNumber,
-                duration: const Duration(milliseconds: 200),
-                curve: const ElasticInCurve()),
-            controller: pageController, // PageController
-            count: colorsList.length,
-            effect: ScrollingDotsEffect(
-              spacing: pageIndicatorSpacing,
-              activeDotColor: activeDotColor,
-              dotColor: dotColor,
-              dotHeight: dotHeight,
-              dotWidth: dotWidth,
-              activeDotScale: activeDotScale,
+          if (colorsList.isNotEmpty)
+            SmoothPageIndicator(
+              onDotClicked: (pageNumber) => pageController.animateToPage(
+                  pageNumber,
+                  duration: const Duration(milliseconds: 200),
+                  curve: const ElasticInCurve()),
+              controller: pageController, // PageController
+              count: colorsList.length,
+              effect: ScrollingDotsEffect(
+                spacing: pageIndicatorSpacing,
+                activeDotColor: activeDotColor,
+                dotColor: dotColor,
+                dotHeight: dotHeight,
+                dotWidth: dotWidth,
+                activeDotScale: activeDotScale,
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
   List<Widget> _createColorPalette(BuildContext context, List<Color> colors) {
-    double size = _colorButtonSizes[colors.length] ??
-        _getColorButtonSize(
-          colors.length,
-          MediaQuery.of(context).size.width,
-        );
+    final size = colorButtonSize;
     return [
       for (var color in colors)
         SpringButton(
@@ -201,7 +202,7 @@ class InstaColorPicker extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     blurRadius: size * 0.1,
-                    color: Colors.black12,
+                    color: const Color(0x1F000000),
                   ),
                 ],
               ),
@@ -215,19 +216,5 @@ class InstaColorPicker extends StatelessWidget {
           duration: 1000,
         ),
     ];
-  }
-
-  double _getColorButtonSize(int itemSize, double screenWidth) {
-    double maxWidth = screenWidth - colorButtonSize;
-    bool isSizeOkay = false;
-    double finalSize = colorButtonSize * 1.1;
-    do {
-      finalSize -= 2;
-      double eachSize = finalSize * 1.2;
-      double buttonsArea = itemSize * eachSize;
-      isSizeOkay = maxWidth > buttonsArea;
-    } while (!isSizeOkay);
-    _colorButtonSizes[itemSize] = finalSize;
-    return finalSize;
   }
 }

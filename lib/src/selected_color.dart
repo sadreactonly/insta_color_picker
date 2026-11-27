@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A widget that displays a selected color along with an optional icon.
 ///
@@ -26,12 +26,12 @@ class SelectedColor extends StatelessWidget {
   /// parameter, if provided, displays an icon on top of the color.
   /// The [iconSize] parameter defines the size of the displayed icon.
   const SelectedColor({
-    Key? key,
+    super.key,
     required this.selectedColor,
     this.icon,
     required this.selectedColorSize,
     required this.iconSize,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +50,12 @@ class SelectedColor extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(
           width: 2,
-          color: Colors.white,
+          color: const Color(0xFFFFFFFF),
         ),
         boxShadow: const [
           BoxShadow(
             blurRadius: 6,
-            color: Colors.black38,
+            color: Color(0x61000000),
           ),
         ],
       ),
@@ -63,8 +63,8 @@ class SelectedColor extends StatelessWidget {
           ? Icon(
               icon,
               color: selectedColor.computeLuminance() > 0.5
-                  ? Colors.black
-                  : Colors.white,
+                  ? const Color(0xFF000000)
+                  : const Color(0xFFFFFFFF),
               size: iconSize,
             )
           : null,
